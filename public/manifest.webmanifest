@@ -1,1 +1,1 @@
-{"name":"Tracé — GPS Art","short_name":"Tracé","start_url":"/#app","display":"standalone","background_color":"#0c0c0e","theme_color":"#0c0c0e","icons":[{"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
+{"name":"Tracé — GPS Art","short_name":"Tracé","start_url":"./#app","display":"standalone","background_color":"#0c0c0e","theme_color":"#0c0c0e","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}

@@ -299,10 +299,10 @@ function Root() {
   return page === '#app' ? <App initial={chosen.current} /> : <Landing start={s => { if (s) chosen.current = s; location.hash = 'app'; }} />;
 }
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js')
+  navigator.serviceWorker.register('./sw.js')
     .then(() => navigator.serviceWorker.ready)
     .then(() => caches.open('app'))
-    .then(c => c.addAll(['/', ...performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin))]))
+    .then(c => c.addAll([location.pathname, ...performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin))]))
     .catch(() => {});
 }
 createRoot(document.getElementById('root')!).render(<Root />);
