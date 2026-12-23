@@ -1,0 +1,55 @@
+import { dist, toXY, type Graph, type Mode, type P } from './engine';
+const custom: string | undefined = import.meta.env?.VITE_OVERPASS_URL;
+const SERVERS = custom ? [custom] : [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+];
+
+export async function query(q: string) {
+  const store = typeof caches === 'undefined' ? undefined : await caches.open('osm');
+  const key = 'https://cache.local/?q=' + encodeURIComponent(q);
+  const hit = await store?.match(key);
+  if (hit && Date.now() - Number(hit.headers.get('x-date')) < 7 * 864e5) return hit.json();
+  const failures: string[] = [];
+  for (const url of SERVERS) {
+    try {
+      const res = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: q }), signal: AbortSignal.timeout(90000) });
+      if (!res.ok) throw new Error(String(res.status));
+      const data = await res.json().catch(e => { throw e.name === 'SyntaxError' ? new Error('réponse illisible') : e; });
+      if (data.remark) throw new Error('réponse incomplète');
+      await store?.put(key, new Response(JSON.stringify(data), { headers: { 'x-date': String(Date.now()) } })).catch(() => {});
+      return data;
+    } catch (e) {
+      failures.push(`${new URL(url).host} : ${(e as Error).message}`);
+    }
+  }
+  throw new Error(`Aucun serveur cartographique n’a répondu (${failures.join(' ; ')}). Réessayez dans quelques minutes.`);
+}
+
+export async function loadGraph(c: P, radius: number, mode: Mode): Promise<Graph> {
+  const bike = mode === 'bike';
+  const types = 'primary|secondary|tertiary|unclassified|residential|living_street|service|track|path|' + (bike ? 'cycleway' : 'pedestrian|footway|steps|cycleway');
+  const deny = bike ? 'bicycle' : 'foot';
+  const dy = radius / 111320, dx = dy / Math.cos(c[0] * Math.PI / 180);
+  const box = [c[0] - dy, c[1] - dx, c[0] + dy, c[1] + dx].map(v => v.toFixed(4));
+  const q = `[out:json][timeout:60];way(${box})[highway~"^(${types})$"][access!~"^(private|no)$"]["${deny}"!="no"];(._;>;);out body qt;`;
+  const { elements } = await query(q);
+  const index = new Map<number, number>(), g: Graph = { pos: [], adj: [] };
+  for (const e of elements) if (e.type === 'node') {
+    index.set(e.id, g.pos.length); g.pos.push(toXY([e.lat, e.lon], c)); g.adj.push([]);
+  }
+  for (const w of elements) if (w.type === 'way') {
+    const t = w.tags, one = bike && t['oneway:bicycle'] !== 'no' && (t.oneway === 'yes' || t.oneway === '-1' || t.junction === 'roundabout');
+    for (let i = 1; i < w.nodes.length; i++) {
+      let a = index.get(w.nodes[i - 1]), b = index.get(w.nodes[i]);
+      if (a === undefined || b === undefined) continue;
+      if (t.oneway === '-1') [a, b] = [b, a];
+      const d = dist(g.pos[a], g.pos[b]);
+      const q = /path|foot|pedestrian|cycleway|track|living/.test(t.highway) ? 1 : /residential|service|unclassified/.test(t.highway) ? 0.7 : /tertiary/.test(t.highway) ? 0.4 : 0.15;
+      g.adj[a].push([b, d, q]);
+      if (!one) g.adj[b].push([a, d, q]);
+    }
+  }
+  return g;
+}
