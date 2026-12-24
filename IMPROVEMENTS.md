@@ -48,3 +48,6 @@ Non réalisé : communauté, profils et classements (serveur nécessaire), refon
 
 ## Version 9
 - Une valeur `VITE_OVERPASS_URL` invalide est ignorée au lieu de bloquer ; les serveurs publics restent en secours.
+
+## Version 10
+- Fenêtres du navigateur remplacées par des popups maison (`popup.ts`) : suppression, partage, copie du lien.

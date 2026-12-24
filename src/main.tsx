@@ -7,6 +7,7 @@ import './style.css';
 import { Editor } from './Editor';
 import { awards, fidelity, length, note, weak, progress, turns, meters, place, toLL, toXY, type Mode, type P, type Result } from './engine';
 import { Community } from './Community';
+import { ask } from './popup';
 import { Guard } from './Guard';
 import { Landing } from './Landing';
 import { Legal } from './LegalPage';
@@ -224,9 +225,9 @@ function App({ initial, open, keep }: { initial: P[]; open?: Result; keep: (shap
     cursor.current = L.circleMarker(p, { radius: 7, color: '#fff', fillColor: '#facc15', fillOpacity: 1 }).bindTooltip(`${Math.round(up!.profile[i])} m`, { permanent: true }).addTo(ui.current!.map);
   };
   const share = async () => {
-    if (!confirm('Le lien contient tout le tracé, point de départ compris. Créer le lien ?')) return;
+    if (!await ask({ title: 'Partager ce parcours ?', text: 'Le lien contient tout le tracé, point de départ compris.', ok: 'Créer le lien' })) return;
     const url = location.origin + location.pathname + toLink(results[pick]);
-    try { await navigator.clipboard.writeText(url); setShared('Lien copié.'); } catch { prompt('Copiez ce lien :', url); }
+    try { await navigator.clipboard.writeText(url); setShared('Lien copié.'); } catch { await ask({ title: 'Copiez ce lien', text: 'La copie automatique n’a pas fonctionné.', ok: 'Fermer', copy: url }); }
   };
   useEffect(() => setShared(''), [results, pick]);
   useEffect(() => {
@@ -358,7 +359,7 @@ function App({ initial, open, keep }: { initial: P[]; open?: Result; keep: (shap
           {history().map((h, i) => <div className="row" key={`${h.date}-${i}`}>
             <input aria-label="Nom du parcours" defaultValue={h.name ?? h.date.replace(/:\d\d$/, '')} onBlur={e => { edit(i, e.target.value); refresh(n => n + 1); }} />
             <button onClick={() => { reset(); setPick(0); setResults([h]); setTab('result'); setSheet('result'); }}>{h.km.toFixed(1)} km</button>
-            <button aria-label="Supprimer" onClick={() => { if (confirm('Supprimer ce parcours enregistré ?')) { edit(i); refresh(n => n + 1); } }}>✕</button>
+            <button aria-label="Supprimer" onClick={async () => { if (await ask({ title: 'Supprimer ce parcours ?', text: `« ${h.name ?? h.date} », ${h.km.toFixed(1)} km. Cette action est définitive.`, ok: 'Supprimer', danger: true })) { edit(i); refresh(n => n + 1); } }}>✕</button>
           </div>)}
         </div>}
       </div>

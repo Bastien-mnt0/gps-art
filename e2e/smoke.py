@@ -80,8 +80,7 @@ with sync_playwright() as p:
         def shared():
             if not m: tab('Résultat')
             page.context.grant_permissions(['clipboard-read', 'clipboard-write'])
-            km = page.inner_text('.total'); page.once('dialog', lambda d: d.accept())
-            page.click('text=Partager par lien'); page.wait_for_selector('text=Lien copié')
+            km = page.inner_text('.total'); page.click('text=Partager par lien'); page.click('.popup >> text=Créer le lien'); page.wait_for_selector('text=Lien copié')
             other = page_for(b, w, h); other.goto(page.evaluate('navigator.clipboard.readText()'))
             other.wait_for_selector('.total'); same = other.inner_text('.total') == km; other.context.close(); return same
         step(f'{w} partage par lien', shared)

@@ -170,3 +170,10 @@ dialog{width:min(420px,calc(100% - 24px));padding:24px;color:var(--ink);backgrou
 .leaflet-control-layers-toggle{width:36px!important;height:36px!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f5f5f7' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 3 3 8l9 5 9-5zM3 13l9 5 9-5'/%3E%3C/svg%3E") center/20px no-repeat!important}
 .leaflet-control-layers-expanded{padding:10px 14px!important;font:14px inherit}
 .leaflet-control-layers-expanded label{display:block;padding:4px 0;cursor:pointer}.leaflet-control-layers input{accent-color:var(--accent)}
+dialog.popup{width:min(380px,calc(100% - 32px));margin:auto;padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--paper);color:var(--ink)}
+dialog.popup::backdrop{background:#000a}
+dialog.popup[open]{animation:pop .16s ease-out}@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}}
+.popup form{display:block;margin:0}.popup h2{margin:0 0 8px;font-size:20px}.popup p{margin:0 0 18px;color:var(--mute)}
+.popup input{width:100%;box-sizing:border-box;margin-bottom:16px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--ctl);color:var(--ink)}
+.popup form>div{display:flex;justify-content:flex-end;gap:8px}.popup button{min-height:40px;padding:8px 18px;font-size:14px}
+.popup button.danger{background:#e5484d;color:#fff;font-weight:700}.popup button.danger:hover{background:#f2555a}
