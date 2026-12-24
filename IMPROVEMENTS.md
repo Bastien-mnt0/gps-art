@@ -45,3 +45,6 @@ Non réalisé : communauté, profils et classements (serveur nécessaire), refon
 - Serveurs de rues : second essai après 502/503/504, zone alignée sur une grille pour réutiliser le cache, cache ancien en secours, demande moins lourde, message clair.
 - `VITE_OVERPASS_URL` réglable dans les variables du dépôt GitHub.
 - Boutons de fond de carte et de zoom en thème sombre.
+
+## Version 9
+- Une valeur `VITE_OVERPASS_URL` invalide est ignorée au lieu de bloquer ; les serveurs publics restent en secours.

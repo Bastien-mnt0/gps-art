@@ -1,9 +1,16 @@
 import { dist, toXY, type Graph, type Mode, type P } from './engine';
-const custom: string | undefined = import.meta.env?.VITE_OVERPASS_URL;
-const SERVERS = custom ? [custom] : [
+const PUBLIC = [
   'https://overpass-api.de/api/interpreter',
   'https://overpass.private.coffee/api/interpreter',
 ];
+// Tolère les erreurs de saisie courantes ; une adresse invalide est ignorée.
+export function servers(value = '') {
+  const url = value.trim().replace(/^VITE_OVERPASS_URL\s*=\s*/, '').replace(/^["']+|["']+$/g, '');
+  if (/^https?:\/\/[^\s/]+\.[^\s]+$/.test(url) && !url.includes('TA_CLE')) return [url, ...PUBLIC];
+  if (url) console.warn('VITE_OVERPASS_URL ignorée : ce n’est pas une adresse https complète.');
+  return PUBLIC;
+}
+const SERVERS = servers(import.meta.env?.VITE_OVERPASS_URL);
 
 export async function query(q: string) {
   const store = typeof caches === 'undefined' ? undefined : await caches.open('osm');
