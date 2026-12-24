@@ -166,3 +166,7 @@ dialog{width:min(420px,calc(100% - 24px));padding:24px;color:var(--ink);backgrou
 .site-nav .menu a:hover,.editor-nav a:hover{background:var(--ctl)}
 .site-nav .menu a[aria-current=page]{background:var(--accent);color:var(--on-accent)}
 .editor-nav{position:fixed;z-index:1000;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:4px;border:1px solid var(--line);border-radius:99px;background:var(--paper);white-space:nowrap}
+.leaflet-bar,.leaflet-control-layers{border:1px solid var(--line)!important;border-radius:14px!important;background:var(--paper)!important;color:var(--ink);box-shadow:none!important;overflow:hidden}
+.leaflet-control-layers-toggle{width:36px!important;height:36px!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f5f5f7' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 3 3 8l9 5 9-5zM3 13l9 5 9-5'/%3E%3C/svg%3E") center/20px no-repeat!important}
+.leaflet-control-layers-expanded{padding:10px 14px!important;font:14px inherit}
+.leaflet-control-layers-expanded label{display:block;padding:4px 0;cursor:pointer}.leaflet-control-layers input{accent-color:var(--accent)}

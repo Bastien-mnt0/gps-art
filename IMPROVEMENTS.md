@@ -40,3 +40,8 @@ Non réalisé : communauté, profils et classements (serveur nécessaire), refon
 - Barre de navigation commune (`Nav.tsx`) et accès Accueil, Communauté, Tarifs depuis l’éditeur.
 - Le dessin en cours est conservé quand on change de page (sans rechargement).
 - Corrigé : « Comparer » et « FAQ » passés en orange par erreur en version 6.
+
+## Version 8
+- Serveurs de rues : second essai après 502/503/504, zone alignée sur une grille pour réutiliser le cache, cache ancien en secours, demande moins lourde, message clair.
+- `VITE_OVERPASS_URL` réglable dans les variables du dépôt GitHub.
+- Boutons de fond de carte et de zoom en thème sombre.

@@ -10,8 +10,11 @@ export async function query(q: string) {
   const key = 'https://cache.local/?q=' + encodeURIComponent(q);
   const hit = await store?.match(key);
   if (hit && Date.now() - Number(hit.headers.get('x-date')) < 7 * 864e5) return hit.json();
-  const failures: string[] = [];
-  for (const url of SERVERS) {
+  let failures: string[] = [];
+  for (let round = 0; round < 2; round++) {
+   // Second essai seulement si un serveur est saturé (502, 503, 504), jamais après un 429.
+   if (round) { if (!failures.some(f => /: 50[234]$/.test(f))) break; await new Promise(r => setTimeout(r, 4000)); failures = []; }
+   for (const url of SERVERS) {
     try {
       const res = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: q }), signal: AbortSignal.timeout(90000) });
       if (!res.ok) throw new Error(String(res.status));
@@ -22,8 +25,10 @@ export async function query(q: string) {
     } catch (e) {
       failures.push(`${new URL(url).host} : ${(e as Error).message}`);
     }
+   }
   }
-  throw new Error(`Aucun serveur cartographique n’a répondu (${failures.join(' ; ')}). Réessayez dans quelques minutes.`);
+  if (hit) return hit.json();
+  throw new Error(`Les serveurs de cartes gratuits sont surchargés (${failures.join(' ; ')}). Patientez une minute puis relancez, ou réduisez le rayon.`);
 }
 
 export async function loadGraph(c: P, radius: number, mode: Mode): Promise<Graph> {
@@ -31,8 +36,10 @@ export async function loadGraph(c: P, radius: number, mode: Mode): Promise<Graph
   const types = 'primary|secondary|tertiary|unclassified|residential|living_street|service|track|path|' + (bike ? 'cycleway' : 'pedestrian|footway|steps|cycleway');
   const deny = bike ? 'bicycle' : 'foot';
   const dy = radius / 111320, dx = dy / Math.cos(c[0] * Math.PI / 180);
-  const box = [c[0] - dy, c[1] - dx, c[0] + dy, c[1] + dx].map(v => v.toFixed(4));
-  const q = `[out:json][timeout:60];way(${box})[highway~"^(${types})$"][access!~"^(private|no)$"]["${deny}"!~"^(no|private|use_sidepath)$"][motorroad!=yes];(._;>;);out body qt;`;
+  // Zone alignée sur une grille : un petit déplacement réutilise le cache au lieu de redemander les rues.
+  const step = 0.005, down = (v: number) => (Math.floor(v / step) * step).toFixed(3), up = (v: number) => (Math.ceil(v / step) * step).toFixed(3);
+  const box = [down(c[0] - dy), down(c[1] - dx), up(c[0] + dy), up(c[1] + dx)];
+  const q = `[out:json][timeout:45][maxsize:134217728];way(${box})[highway~"^(${types})$"][access!~"^(private|no)$"]["${deny}"!~"^(no|private|use_sidepath)$"][motorroad!=yes];(._;>;);out body qt;`;
   const { elements } = await query(q);
   const index = new Map<number, number>(), g: Graph = { pos: [], adj: [] };
   for (const e of elements) if (e.type === 'node') {

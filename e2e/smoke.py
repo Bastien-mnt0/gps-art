@@ -106,7 +106,7 @@ with sync_playwright() as p:
         step(f'{w} image invalide signalée', bad_image)
         def down():
             fail['roads'] = True
-            page.evaluate('caches.delete("osm")'); page.click('button.primary:visible'); page.wait_for_selector('text=Aucun serveur', timeout=20000); fail['roads'] = False
+            page.evaluate('caches.delete("osm")'); page.click('button.primary:visible'); page.wait_for_selector('text=serveurs de cartes gratuits sont surchargés', timeout=20000); fail['roads'] = False
         step(f'{w} panne des serveurs signalée', down)
         def subscribe():
             page.goto(BASE + '#tarifs'); page.click('text=Passer à Plus')
