@@ -1,42 +1,46 @@
 import type { P } from './engine';
-import { presets } from './shapes';
+import { history } from './extras';
+import { fit, presets } from './shapes';
 
-const Art = ({ shape }: { shape: P[] }) =>
-  <svg viewBox="-50 -50 100 100" aria-hidden="true"><path pathLength={1} d={`M${shape.join('L')}Z`} /></svg>;
+const Art = ({ shape, closed = true, course }: { shape: P[]; closed?: boolean; course?: boolean }) =>
+  <svg viewBox="-50 -50 100 100" aria-hidden="true"><path pathLength={1} d={`M${shape.join('L')}${closed ? 'Z' : ''}`} />
+    {course && <>{[12, 24, 36, 48].map(i => <circle key={i} cx={shape[i][0]} cy={shape[i][1]} r="3.2" />)}<polygon points={`${shape[0][0]},${shape[0][1] - 5} ${shape[0][0] + 4.5},${shape[0][1] + 3} ${shape[0][0] - 4.5},${shape[0][1] + 3}`} /></>}
+  </svg>;
+const drawing = (path: P[]) => fit(path.map(([a, o]): P => [(o - path[0][1]) * 1e5 * Math.cos(path[0][0] * Math.PI / 180), (path[0][0] - a) * 1e5]));
 const steps = [
-  ['Dessinez', 'Tracez à la main, importez un logo ou écrivez un prénom.'],
-  ['Placez', 'Cherchez une adresse, puis ajustez le cercle sur la carte.'],
-  ['Courez', 'Comparez les variantes et emportez le fichier GPX sur votre montre.'],
+  ['Dessinez', 'À main levée, depuis une image ou avec un prénom.'],
+  ['Placez', 'Choisissez un quartier et réglez la taille du cercle.'],
+  ['Sortez', 'Comparez les variantes, puis suivez le tracé ou exportez-le.'],
 ];
-
 const features = [
-  ['🧭', 'Placement automatique', 'Essaie plusieurs positions et angles pour trouver les rues qui suivent le mieux votre dessin.'],
-  ['⚖️', 'Variantes comparées', 'Jusqu’à 5 parcours, notés sur la fidélité, les chemins, les demi-tours et la montée.'],
-  ['✏️', 'Éditeur de tracé', 'Déplacez un passage, verrouillez un segment, annulez à volonté.'],
-  ['📍', 'Suivi en direct', 'Distance restante, alerte d’écart et message d’arrivée.'],
-  ['🖼️', 'Affiches à partager', 'Formats carré, story et paysage avec vos statistiques.'],
-  ['🏅', 'Défis et badges', 'Une forme du jour et des badges gagnés en terminant vos sorties.'],
-  ['⛰️', 'Profil d’altitude', 'Repérez les montées directement sur la carte.'],
-  ['📤', 'GPX et GeoJSON', 'Exportez vers votre application ou votre montre, ou importez un GPX.'],
+  ['Placement', 'Recherche la position et l’angle qui suivent le mieux votre forme.'],
+  ['Variantes', 'Jusqu’à cinq parcours comparés : fidélité, voies, demi-tours, montée.'],
+  ['Retouche', 'Déplacez un passage, verrouillez un segment, annulez.'],
+  ['Suivi', 'Distance restante, alerte d’écart et arrivée.'],
+  ['Partage', 'Affiches carrée, verticale et horizontale.'],
+  ['Fichiers', 'Export GPX et GeoJSON, import GPX.'],
 ];
 
 export function Landing({ start }: { start: (shape?: P[]) => void }) {
+  const mine = history().slice(0, 6);
   return <div className="landing">
-    <nav><b>Tracé</b><button onClick={() => start()}>Ouvrir l’éditeur</button></nav>
+    <nav><span className="brand">Tracé</span><button onClick={() => start()}>Ouvrir l’éditeur</button></nav>
     <header className="hero">
       <div>
-        <h1>Vos rues deviennent <em>votre toile.</em></h1>
-        <p>Transformez une forme en un parcours qui suit de vraies rues, pour courir, marcher ou rouler.</p>
+        <h1>Dessinez avec vos foulées.</h1>
+        <p>Une forme, un quartier, et Tracé cherche les rues qui la dessinent. À pied ou à vélo.</p>
         <button className="cta" onClick={() => start()}>Créer mon parcours</button>
         <small>Sans compte. Vos images restent sur votre appareil.</small>
       </div>
-      <Art shape={presets['Cœur']} />
+      <div className="sheet"><Art shape={presets['Cœur']} course /></div>
     </header>
-    <ol>{steps.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ol>
-    <h2>Tout pour passer du dessin à la sortie</h2>
-    <ul className="features">{features.map(([i, t, d]) => <li key={t}><span aria-hidden="true">{i}</span><h3>{t}</h3><p>{d}</p></li>)}</ul>
-    <h2>Commencez par une forme</h2>
+    {mine.length > 0 && <><h2>Vos parcours</h2><div className="gallery">{mine.map((h, i) => <div key={i}><button onClick={() => start()}><Art shape={drawing(h.path)} closed={false} /></button><div>{h.km.toFixed(1)} km</div></div>)}</div></>}
+    <h2>Du dessin à la sortie</h2>
+    <ol className="steps">{steps.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ol>
+    <h2>Ce que fait l’éditeur</h2>
+    <dl className="features">{features.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+    <h2>Partir d’une forme</h2>
     <div className="gallery">{Object.entries(presets).map(([n, s]) => <button key={n} onClick={() => start(s)}><Art shape={s} />{n}</button>)}</div>
-    <footer>Données © contributeurs OpenStreetMap. Vérifiez toujours un parcours sur place avant de partir.</footer>
+    <footer>Données © contributeurs OpenStreetMap. Vérifiez un parcours sur place avant de partir.</footer>
   </div>;
 }

@@ -53,7 +53,7 @@ export function picture(path: P[], title: string, stats: string, [w, h]: number[
     c.stroke();
   };
   if (target) draw(flat(target), '#ffffff2e', 4);
-  draw(xy, '#ff6a45', 9);
+  draw(xy, '#ff6848', 9);
   const line = (t: string, font: string, color: string, up: number) => { c.font = font; c.fillStyle = color; c.textAlign = 'center'; c.fillText(t, w / 2, h - up, w - 80); };
   line(title, '700 56px system-ui', '#f5f5f7', 170);
   line(stats, '32px system-ui', '#f5f5f7', 105);

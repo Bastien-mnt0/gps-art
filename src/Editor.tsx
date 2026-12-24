@@ -41,7 +41,7 @@ export function Editor({ map, start, target, mode, done }: { map: L.Map; start: 
   useEffect(() => {
     const layer = L.layerGroup().addTo(map);
     s.locks.forEach((locked, i) => {
-      const line = L.polyline(s.path.slice(s.cuts[i], s.cuts[i + 1] + 1), { color: i === sel ? '#facc15' : locked ? '#60a5fa' : '#ff5a36', weight: i === sel ? 8 : 5 }).addTo(layer);
+      const line = L.polyline(s.path.slice(s.cuts[i], s.cuts[i + 1] + 1), { color: i === sel ? '#facc15' : locked ? '#60a5fa' : '#ff6848', weight: i === sel ? 8 : 5 }).addTo(layer);
       line.on('click', e => { L.DomEvent.stop(e); setSel(i); });
       if (i && !locked && !s.locks[i - 1]) {
         const m = L.marker(s.path[s.cuts[i]], { draggable: !busy, icon: L.divIcon({ className: 'handle edge', iconSize: [18, 18] }) }).addTo(layer);
