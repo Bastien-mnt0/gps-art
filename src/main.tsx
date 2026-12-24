@@ -216,7 +216,7 @@ function App({ initial }: { initial: P[] }) {
             <polyline points={line.join(' ')} />
           </svg>
           <div className="chips presets">
-            {Object.entries(presets).map(([n, v]) => <button key={n} title={n} aria-label={n} onClick={() => load(() => v)}><svg viewBox="-50 -50 100 100"><polygon points={v.join(' ')} /></svg></button>)}
+            {Object.entries(presets).map(([n, v]) => <button key={n} title={n} aria-label={n} aria-pressed={shape === v} onClick={() => load(() => v)}><svg viewBox="-50 -50 100 100"><polygon points={v.join(' ')} /></svg></button>)}
             <label className="chip">Importer<input type="file" accept="image/png,image/jpeg,image/svg+xml" onChange={e => { const f = e.target.files?.[0]; if (f) load(() => fromImage(f)); e.target.value = ''; }} /></label>
           </div>
           <form onSubmit={e => { e.preventDefault(); if (text.trim()) load(() => fromText(text.trim()), false); }}>
@@ -227,7 +227,7 @@ function App({ initial }: { initial: P[] }) {
               </div>
       {error && <p role="alert">{error}</p>}
       <div className="actions">
-        <button className="primary" disabled={!valid} onClick={() => busy ? reset() : generate()}>{busy ? `${status} Annuler` : 'Générer le parcours'}</button>
+        <button className="primary" aria-busy={busy} disabled={!valid} onClick={() => busy ? reset() : generate()}>{busy ? `${status} Annuler` : 'Générer le parcours'}</button>
         {!busy && <button disabled={!valid} title="Trouver le meilleur emplacement" onClick={() => generate(true)}>Auto<span> : meilleur emplacement</span></button>}
       </div>
     </aside>
@@ -247,7 +247,7 @@ function App({ initial }: { initial: P[] }) {
           <p className="hint">Cliquez sur la carte pour placer le cercle, ou faites glisser ses points.</p>
           <div className="mobile">
             {error && <p role="alert">{error}</p>}
-            <button className="primary" disabled={!valid} onClick={() => busy ? reset() : generate()}>{busy ? `${status} Annuler` : 'Générer le parcours'}</button>
+            <button className="primary" aria-busy={busy} disabled={!valid} onClick={() => busy ? reset() : generate()}>{busy ? `${status} Annuler` : 'Générer le parcours'}</button>
             <button disabled={!valid || busy} onClick={() => generate(true)}>Placement auto</button>
             <button onClick={locate}>Ma position</button>
           </div>

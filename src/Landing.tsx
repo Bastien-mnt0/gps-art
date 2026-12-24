@@ -2,10 +2,8 @@ import type { P } from './engine';
 import { history } from './extras';
 import { fit, presets } from './shapes';
 
-const Art = ({ shape, closed = true, course }: { shape: P[]; closed?: boolean; course?: boolean }) =>
-  <svg viewBox="-50 -50 100 100" aria-hidden="true"><path pathLength={1} d={`M${shape.join('L')}${closed ? 'Z' : ''}`} />
-    {course && <>{[12, 24, 36, 48].map(i => <circle key={i} cx={shape[i][0]} cy={shape[i][1]} r="3.2" />)}<polygon points={`${shape[0][0]},${shape[0][1] - 5} ${shape[0][0] + 4.5},${shape[0][1] + 3} ${shape[0][0] - 4.5},${shape[0][1] + 3}`} /></>}
-  </svg>;
+const Art = ({ shape, closed = true }: { shape: P[]; closed?: boolean }) =>
+  <svg viewBox="-50 -50 100 100" aria-hidden="true"><path pathLength={1} d={`M${shape.join('L')}${closed ? 'Z' : ''}`} /></svg>;
 const drawing = (path: P[]) => fit(path.map(([a, o]): P => [(o - path[0][1]) * 1e5 * Math.cos(path[0][0] * Math.PI / 180), (path[0][0] - a) * 1e5]));
 const steps = [
   ['Dessinez', 'À main levée, depuis une image ou avec un prénom.'],
@@ -32,7 +30,7 @@ export function Landing({ start }: { start: (shape?: P[]) => void }) {
         <button className="cta" onClick={() => start()}>Créer mon parcours</button>
         <small>Sans compte. Vos images restent sur votre appareil.</small>
       </div>
-      <div className="sheet"><Art shape={presets['Cœur']} course /></div>
+      <div className="sheet"><Art shape={presets['Cœur']} /></div>
     </header>
     {mine.length > 0 && <><h2>Vos parcours</h2><div className="gallery">{mine.map((h, i) => <div key={i}><button onClick={() => start()}><Art shape={drawing(h.path)} closed={false} /></button><div>{h.km.toFixed(1)} km</div></div>)}</div></>}
     <h2>Du dessin à la sortie</h2>
