@@ -3,7 +3,6 @@ const custom: string | undefined = import.meta.env?.VITE_OVERPASS_URL;
 const SERVERS = custom ? [custom] : [
   'https://overpass-api.de/api/interpreter',
   'https://overpass.private.coffee/api/interpreter',
-  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
 ];
 
 export async function query(q: string) {
@@ -33,7 +32,7 @@ export async function loadGraph(c: P, radius: number, mode: Mode): Promise<Graph
   const deny = bike ? 'bicycle' : 'foot';
   const dy = radius / 111320, dx = dy / Math.cos(c[0] * Math.PI / 180);
   const box = [c[0] - dy, c[1] - dx, c[0] + dy, c[1] + dx].map(v => v.toFixed(4));
-  const q = `[out:json][timeout:60];way(${box})[highway~"^(${types})$"][access!~"^(private|no)$"]["${deny}"!="no"];(._;>;);out body qt;`;
+  const q = `[out:json][timeout:60];way(${box})[highway~"^(${types})$"][access!~"^(private|no)$"]["${deny}"!~"^(no|private|use_sidepath)$"][motorroad!=yes];(._;>;);out body qt;`;
   const { elements } = await query(q);
   const index = new Map<number, number>(), g: Graph = { pos: [], adj: [] };
   for (const e of elements) if (e.type === 'node') {
@@ -47,8 +46,11 @@ export async function loadGraph(c: P, radius: number, mode: Mode): Promise<Graph
       if (t.oneway === '-1') [a, b] = [b, a];
       const d = dist(g.pos[a], g.pos[b]);
       const q = /path|foot|pedestrian|cycleway|track|living/.test(t.highway) ? 1 : /residential|service|unclassified/.test(t.highway) ? 0.7 : /tertiary/.test(t.highway) ? 0.4 : 0.15;
-      g.adj[a].push([b, d, q]);
-      if (!one) g.adj[b].push([a, d, q]);
+      const rough = /gravel|dirt|ground|grass|sand|mud|unpaved/.test(t.surface ?? '');
+      const s = bike ? (t.highway === 'cycleway' || t.cycleway ? 1 : t.highway === 'path' ? 0.4 : q) * (rough ? 0.5 : 1)
+        : mode === 'walk' && (t.highway === 'pedestrian' || t.sidewalk === 'both') ? 1 : mode === 'run' && t.highway === 'steps' ? 0.2 : q;
+      g.adj[a].push([b, d, s]);
+      if (!one) g.adj[b].push([a, d, s]);
     }
   }
   return g;

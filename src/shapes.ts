@@ -19,6 +19,12 @@ export const presets: Record<string, P[]> = {
   Flèche: fit([[0, 4], [8, 4], [8, 0], [15, 7], [8, 14], [8, 10], [0, 10]]),
   Sapin: fit([[6, 0], [10, 5], [8, 5], [12, 11], [7, 11], [7, 15], [5, 15], [5, 11], [0, 11], [4, 5], [2, 5]]),
   Cercle: fit(polar(40, () => 1)),
+  Fleur: fit(polar(72, i => 7 + 3 * Math.cos(i / 72 * 12 * Math.PI))),
+  Trèfle: fit(polar(60, i => 6 + 4 * Math.cos(i / 60 * 6 * Math.PI))),
+  Infini: fit(Array.from({ length: 48 }, (_, i): P => { const t = i / 48 * 2 * Math.PI, d = 1 + Math.sin(t) ** 2; return [Math.cos(t) / d, Math.sin(t) * Math.cos(t) / d]; })),
+  Lune: fit([[6, 0], [3, 2], [2, 5], [3, 8], [6, 10], [9, 10], [12, 8], [8, 8], [6, 6], [5, 4], [5, 2]]),
+  Couronne: fit([[0, 10], [0, 2], [3, 5], [6, 0], [9, 5], [12, 2], [12, 10]]),
+  Chat: fit([[1, 0], [4, 3], [8, 3], [11, 0], [12, 7], [9, 11], [3, 11], [0, 7]]),
 };
 
 function simplify(l: P[], eps: number): P[] {
@@ -83,7 +89,7 @@ export async function fromImage(file: File) {
   const img = new Image(), url = URL.createObjectURL(file);
   img.src = url;
   try {
-    await img.decode();
+    await img.decode().catch(() => { throw new Error('Image illisible. Utilisez un fichier PNG, JPG ou SVG valide.'); });
     const iw = img.width || 300, ih = img.height || 300, k = 240 / Math.max(iw, ih);
     return read(Math.ceil(iw * k) + 8, Math.ceil(ih * k) + 8, c => c.drawImage(img, 4, 4, iw * k, ih * k));
   } finally { URL.revokeObjectURL(url); }

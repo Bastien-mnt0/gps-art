@@ -1,14 +1,33 @@
 import { length, meters, place, solve, spots, toLL, weak, type Mode, type P, type Result } from './engine';
-import { rotate } from './shapes';
+import { presets, rotate } from './shapes';
 import { loadGraph } from './osm';
-export type Job = { shape: P[]; center: P; radius: number; mode: Mode; closed: boolean; pull: number; auto?: boolean };
+export type Job = { shape: P[]; center: P; radius: number; mode: Mode; closed: boolean; pull: number; auto?: boolean; discover?: boolean };
 
-onmessage = async ({ data: { shape, center, radius: size, mode, closed, pull, auto } }: MessageEvent<Job>) => {
+onmessage = async ({ data: { shape, center, radius: size, mode, closed, pull, auto, discover } }: MessageEvent<Job>) => {
   try {
     const base = meters(shape, size);
     const radius = (auto ? size * 1.7 : size) + 300;
     const graph = await loadGraph(center, radius, mode);
     postMessage({ status: 'Optimisation du tracé…' });
+    if (discover) {
+      const found: Result[] = [], names = Object.keys(presets);
+      for (const [n, name] of names.entries()) {
+        postMessage({ status: `Essai ${n + 1}/${names.length} : ${name}…` });
+        let best: Result | undefined;
+        for (const angle of [0, -30, 30]) {
+          const turned = rotate([...presets[name], presets[name][0]], angle), target = place(turned, meters(turned, size) * 0.93);
+          try {
+            const r = solve(graph, target, true, 70, pull);
+            if (!best || r.score > best.score) best = { name, angle, scale: 0.93, score: r.score, km: length(r.path) / 1000, uturns: r.uturns, crossings: r.crossings, rough: r.rough, quality: r.quality,
+              path: r.path.map(p => toLL(p, center)), target: target.map(p => toLL(p, center)), gaps: weak(target, r.path).map(g => g.map(p => toLL(p, center))) };
+          } catch { /* cette orientation ne passe pas par les rues */ }
+        }
+        if (best) found.push(best);
+      }
+      if (!found.length) throw new Error('Aucun dessin réalisable ici. Agrandissez le rayon ou déplacez la zone.');
+      postMessage({ results: found.sort((a, b) => b.score - a.score).slice(0, 5) });
+      return;
+    }
     const results: Result[] = [];
     let failure: unknown;
     const offsets = [-0.6, 0, 0.6];

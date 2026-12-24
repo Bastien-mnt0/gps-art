@@ -50,9 +50,9 @@ function search(g: Graph, from: number, targets: number[], a: P, b: P, max: numb
     }
     if (c > cost.get(n)!) continue;
     left.delete(n);
-    for (const [m, len] of g.adj[n]) {
+    for (const [m, len, q = 1] of g.adj[n]) {
       const mid: P = [(g.pos[n][0] + g.pos[m][0]) / 2, (g.pos[n][1] + g.pos[m][1]) / 2];
-      const d = c + len * (1 + segDist(mid, a, b) / pull);
+      const d = c + len * (1 + segDist(mid, a, b) / pull) * (1.3 - 0.3 * q);
       if (d > max || d >= (cost.get(m) ?? Infinity)) continue;
       cost.set(m, d); prev.set(m, n);
       let i = heap.length;
@@ -225,4 +225,19 @@ export function progress(path: P[], from: number) {
   if (best.off > 80) best = find(from, Infinity);
   const left = length(path.slice(best.i + 1)) + Math.min(dist([0, 0], path[best.i + 1]), dist(path[best.i], path[best.i + 1]));
   return { ...best, left, arrived: left < 40 && best.off < 40 };
+}
+
+export function turns(l: P[]) {
+  const along = [0];
+  l.slice(1).forEach((p, i) => along.push(along[i] + dist(l[i], p)));
+  const out: { at: number; side: 'gauche' | 'droite' }[] = [];
+  for (let i = 1; i < l.length - 1; i++) {
+    let a = i - 1, b = i + 1;
+    while (a > 0 && along[i] - along[a] < 12) a--;
+    while (b < l.length - 1 && along[b] - along[i] < 12) b++;
+    const u = [l[i][0] - l[a][0], l[i][1] - l[a][1]], v = [l[b][0] - l[i][0], l[b][1] - l[i][1]];
+    const angle = Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]) * 180 / Math.PI;
+    if (Math.abs(angle) > 50 && (!out.length || along[i] - out[out.length - 1].at > 25)) out.push({ at: along[i], side: angle > 0 ? 'gauche' : 'droite' });
+  }
+  return out;
 }

@@ -44,3 +44,7 @@ const { prune } = await import('./engine');
 assert.deepEqual(prune([0, 1, 2, 43, 2, 3], g), [0, 1, 2, 3]);
 assert.deepEqual(prune([0, 1, 42, 41, 0], g, 200), [0, 1, 42, 41, 0]);
 console.log('OK, antennes supprimées, boucle conservée');
+
+const corner = (await import('./engine')).turns([[0, 0], [100, 0], [100, 100]]);
+if (corner.length !== 1 || corner[0].side !== 'gauche' || corner[0].at !== 100) throw new Error('virage');
+console.log('OK, virage détecté');
